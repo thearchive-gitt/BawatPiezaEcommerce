@@ -5,13 +5,13 @@
   color-scheme: light;
   --ink: #19221f;
   --muted: #65706a;
-  --paper: #f7f6f1;
-  --cream: #ebe9e1;
+  --paper: #f7f3e8;
+  --cream: #ebe4d5;
   --clay: #c66d3d;
   --accent: #e47b3f;
   --accent-deep: #b9572e;
   --line: #d8d8cf;
-  --surface: #fffefa;
+  --surface: #faf7ef;
   --serif: "Arimo", Arial, Helvetica, sans-serif;
   --sans: "Arimo", Arial, Helvetica, sans-serif;
   --title-script: "Allura", "Brush Script MT", "Segoe Script", cursive;
@@ -766,7 +766,7 @@ textarea:focus-visible {
 
 .notification-row.is-unread,
 .notification-row:hover {
-  background: #fff7f0;
+  background: var(--surface);
 }
 
 .notification-row .notification-item {
@@ -779,7 +779,7 @@ textarea:focus-visible {
 
 .notification-item:hover,
 .notification-item.is-unread {
-  background: #fff7f0;
+  background: var(--surface);
 }
 
 .notification-delete {
@@ -2671,7 +2671,7 @@ body:has(.auth-page) .site-footer {
   height: 50px;
   border: 1px solid #dce3dd;
   border-radius: 12px;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   font-size: 12px;
   padding: 0 15px;
@@ -4022,7 +4022,7 @@ body:has(.auth-page) .site-footer {
   min-height: 48px;
   align-items: center;
   border: 1px solid var(--line);
-  background: #fff;
+  background: var(--surface);
 }
 
 .catalog-search {
@@ -4422,7 +4422,7 @@ body:has(.auth-page) .site-footer {
   height: 43px;
   border: 1px solid #d6ddd4;
   border-radius: 0;
-  background: white;
+  background: var(--surface);
   padding: 0 11px;
   font-size: 11px;
 }
@@ -4432,7 +4432,7 @@ body:has(.auth-page) .site-footer {
   height: 43px;
   border: 1px solid #d6ddd4;
   border-radius: 0;
-  background: white;
+  background: var(--surface);
   color: var(--ink);
   font-size: 11px;
   padding: 0 12px;
@@ -4557,7 +4557,7 @@ body:has(.auth-page) .site-footer {
   gap: 5px;
   padding: 8px;
   border: 1px solid rgb(198 109 61 / 35%);
-  background: #fff7f0;
+  background: var(--surface);
   transform: rotate(45deg);
 }
 
@@ -4728,7 +4728,7 @@ body:has(.auth-page) .site-footer {
 .tracking-summary {
   padding: 25px;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--surface);
 }
 
 .tracking-timeline {
@@ -4763,7 +4763,7 @@ body:has(.auth-page) .site-footer {
   place-items: center;
   border: 1px solid #cdd5cc;
   border-radius: 50%;
-  background: white;
+  background: var(--surface);
   color: var(--muted);
   font-size: 8px;
 }
@@ -4859,7 +4859,7 @@ body:has(.auth-page) .site-footer {
   border: 1px solid #d6aaa2;
   border-radius: 999px;
   padding: 8px 13px;
-  background: #fff8f6;
+  background: var(--surface);
   color: #a94b3f;
   cursor: pointer;
   font-size: 10px;

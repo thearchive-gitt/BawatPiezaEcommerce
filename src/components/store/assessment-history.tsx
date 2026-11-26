@@ -146,11 +146,11 @@ export function DownpaymentForm({
       </label>
       <label className="text-xs">
         Downpayment amount (minimum {money(minimumAmount)})
-        <input className="mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-white px-3 text-sm" defaultValue={minimumAmount.toFixed(2)} max={total.toFixed(2)} min={minimumAmount.toFixed(2)} name="amount" required step="0.01" type="number" />
+        <input className="mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-[#faf7ef] px-3 text-sm" defaultValue={minimumAmount.toFixed(2)} max={total.toFixed(2)} min={minimumAmount.toFixed(2)} name="amount" required step="0.01" type="number" />
       </label>
       <label className="text-xs">
         Payment reference (optional)
-        <input className="mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-white px-3 text-sm" maxLength={200} name="reference" />
+        <input className="mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-[#faf7ef] px-3 text-sm" maxLength={200} name="reference" />
       </label>
       <label className="text-xs sm:col-span-2">
         Proof of payment
@@ -158,11 +158,11 @@ export function DownpaymentForm({
       </label>
       <label className="text-xs">
         Customer representative name
-        <input className="mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-white px-3 text-sm" maxLength={200} name="customerName" required />
+        <input className="mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-[#faf7ef] px-3 text-sm" maxLength={200} name="customerName" required />
       </label>
       <label className="text-xs">
         Typed signature
-        <input className="mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-white px-3 text-sm" maxLength={200} name="signature" required />
+        <input className="mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-[#faf7ef] px-3 text-sm" maxLength={200} name="signature" required />
       </label>
       {error && <p className="storage-message sm:col-span-2" role="alert">{error}</p>}
       <button className="button button-dark sm:col-span-2 sm:justify-self-start" disabled={busy} type="submit">
@@ -238,7 +238,7 @@ export function BalancePaymentForm({
       </div>
       <label className="text-xs">
         Payment reference (optional)
-        <input className="mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-white px-3 text-sm" maxLength={200} name="reference" />
+        <input className="mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-[#faf7ef] px-3 text-sm" maxLength={200} name="reference" />
       </label>
       <label className="text-xs">
         Proof of payment
@@ -418,7 +418,7 @@ export default function AssessmentHistory() {
               className={`rounded-full border px-4 py-2 text-xs font-semibold transition ${
                 filter === value
                   ? "border-[#214d38] bg-[#214d38] text-white"
-                  : "border-[#d6ddd4] bg-white text-[#47534a] hover:border-[#214d38]"
+                  : "border-[#d6ddd4] bg-[#faf7ef] text-[#47534a] hover:border-[#214d38]"
               }`}
               key={value}
               onClick={() => setFilter(value)}

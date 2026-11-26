@@ -11,7 +11,7 @@ import { getProduct } from "@/data/products";
 const MAX_PHOTOS = 8;
 const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
 const ACTIVE_ASSESSMENT_STATUSES = new Set(["pending", "accepted", "site_assessed", "quotation_sent"]);
-const inputClass = "mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-white px-3 text-sm text-[#152238]";
+const inputClass = "mt-1.5 min-h-11 w-full rounded-md border border-[#d6ddd4] bg-[#faf7ef] px-3 text-sm text-[#152238]";
 const textareaClass = `${inputClass} min-h-24 py-3`;
 
 type ActiveAssessment = {
@@ -278,7 +278,7 @@ export default function SiteAssessmentForm() {
             </label>
           </div>
           {productInterests.length > 0 && (
-            <div className="mt-4 rounded-lg border border-[#d6ddd4] bg-white p-3 text-xs text-[#152238]">
+            <div className="mt-4 rounded-lg border border-[#d6ddd4] bg-[#faf7ef] p-3 text-xs text-[#152238]">
               <strong>Product interests for planning</strong>
               <ul className="mt-2 list-inside list-disc">{productInterests.map((item) => <li key={item.id}>{item.name} · reference quantity {item.quantity}</li>)}</ul>
             </div>

@@ -598,7 +598,7 @@ html:has(.bp) {
 
 /* ================= alternating red-orange / white sections ================= */
 .bp-red { background: var(--fire); color: #fff; }
-.bp-white { background: #fff; color: var(--ink); }
+.bp-white { background: var(--paper); color: var(--ink); }
 .bp-red h2 { color: #fff; }
 .bp-white h2 { color: var(--ink); }
 .bp-red .bp-kicker { color: #ffe0c2; }
@@ -644,11 +644,11 @@ html:has(.bp) {
 .bp-card { color: var(--ink); border-color: transparent; }
 
 /* shop (white) */
-.bp-shop.bp-white { background: #fff; }
+.bp-shop.bp-white { background: var(--paper); }
 
 /* story (red): the real exploded image sits on a white panel */
 .bp-story-copy p:not(.bp-kicker) { color: rgb(255 255 255 / 88%); }
-.bp-story-art { display: grid; min-height: 0; padding: clamp(16px, 3vw, 40px); place-items: center; background: #fff; }
+.bp-story-art { display: grid; min-height: 0; padding: clamp(16px, 3vw, 40px); place-items: center; background: var(--surface); }
 .bp-story-art img { display: block; width: 100%; height: auto; mix-blend-mode: multiply; }
 
 /* pilot (white) */
@@ -729,7 +729,7 @@ html:has(.bp) {
   min-height: 40svh;
   overflow: hidden;
   border-block: 1px solid var(--line);
-  background: #fff;
+  background: var(--paper);
 }
 .bp-ad-track { display: flex; width: max-content; animation: bp-marquee 30s linear infinite; }
 .bp-ad-set { display: flex; flex: none; }
@@ -756,7 +756,7 @@ html:has(.bp) {
 }
 
 /* business section: white, dark text, three pictures (same look as the reference) */
-.bp-business.bp-white { background: #fff; color: var(--ink); }
+.bp-business.bp-white { background: var(--paper); color: var(--ink); }
 .bp-business h2 { color: var(--ink); }
 .bp-business .bp-kicker { color: var(--accent-deep); }
 .bp-business .bp-card { background: transparent; box-shadow: none; }
@@ -794,7 +794,7 @@ html:has(.bp) {
   gap: clamp(20px, 4vw, 70px);
   padding: 0 max(24px, calc((100% - 1240px) / 2));
   overflow: hidden;
-  background: #fff;
+  background: var(--paper);
   color: var(--ink);
   visibility: hidden;
   clip-path: circle(0px at 50% 50%);
