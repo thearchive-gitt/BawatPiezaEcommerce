@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValue, useTransform, type MotionValue } from "framer-motion";
+import { motion, useMotionTemplate, useMotionValue, useTransform, type MotionValue } from "framer-motion";
 import { useEffect, useRef, type ReactNode } from "react";
 import { Cube, Cyl, Stand, Plane, gearPath } from "./IsoPrimitives";
 import "./iso-tile.css";
@@ -14,10 +14,12 @@ const LAYERS: Record<LayerKey, readonly [number, number]> = {
 };
 /** When each layer lifts, as a slice of the 0 → 1 opening progress (staggered, bottom first). */
 const WINDOW: Record<LayerKey, readonly [number, number]> = {
-  walls: [0.38, 0.7], frame: [0.3, 0.72], mech: [0.22, 0.78], piezoB: [0.32, 0.88],
-  piezoA: [0.36, 0.92], creamLow: [0.4, 0.95], eva: [0.42, 0.97], sintra: [0.45, 1],
+  walls: [0.2, 0.62], frame: [0.14, 0.66], mech: [0.08, 0.7], piezoB: [0.22, 0.84],
+  piezoA: [0.26, 0.9], creamLow: [0.3, 0.94], eva: [0.34, 0.97], sintra: [0.38, 1],
 };
 const MECH_SQUASH: readonly [number, number] = [0.55, 1];
+/* The shell -> real layers crossfade is spread over this much of the 0 -> 1 opening, so there is no visible pop. */
+const SWAP = 0.14;
 const SPINDLE_FROM = 114;
 const SPINDLE_TO = 8;
 const OPEN_AT = 0.25; // share of the section's scroll used to open the tile
@@ -117,14 +119,16 @@ function Discs({ discs, tag }: { discs: Disc[]; tag: string }) {
 }
 
 
-type Vars = Record<`--${string}`, MotionValue<number> | number>;
-
+/* Layers are moved with a direct `transform` (a motion template), not with CSS variables:
+   a changing CSS variable makes the browser restyle every face inside the group on every frame,
+   while a changing transform is handled on the GPU compositor. */
 function Group({ k, progress, dim, mech, children }: { k: LayerKey; progress: MotionValue<number>; dim: boolean; mech?: boolean; children: ReactNode }) {
   const z = useTransform(progress, (v) => zOf(k, v));
   const sq = useTransform(progress, squash);
-  const vars: Vars = mech ? { "--z": z, "--sq": sq } : { "--z": z };
+  const plain = useMotionTemplate`translate3d(0px, 0px, ${z}px)`;
+  const squashed = useMotionTemplate`translate3d(0px, 0px, ${z}px) scale3d(1, 1, ${sq})`;
   return (
-    <motion.div className={`t3-group iso-g${mech ? " iso-mech" : ""}${dim ? " is-dim" : ""}`} style={vars as never}>
+    <motion.div className={`t3-group iso-g${mech ? " iso-mech" : ""}${dim ? " is-dim" : ""}`} style={{ transform: mech ? squashed : plain }}>
       {children}
     </motion.div>
   );
@@ -164,11 +168,10 @@ export default function IsoTile({ progress, activeLayers, spin: spinProp, fit = 
   const tyCenter = useTransform([progress, scale], ([p, s]: number[]) => 0.47 * (zOf("sintra", p) + 12) * s);
   const tyBase = useTransform(scale, (s) => 0.47 * (zOf("sintra", OPEN_AT) + 12) * s); // always the fully-open offset
   const ty = anchor === "base" ? tyBase : tyCenter;
-  const camVars = { "--s": scale, "--ty": ty } as never;
-  const glow = useTransform(progress, (v) => opening(v));
+  const camTransform = useMotionTemplate`translateY(${ty}px) scale3d(${scale}, ${scale}, ${scale})`; // direct transform: no per-frame restyle of the whole tile
   // closed look (solid dark shell) crossfades into the real layers just as the tile starts to open
-  const shellO = useTransform(progress, (v) => 1 - clamp(v / 0.012));
-  const realO = useTransform(progress, (v) => clamp(v / 0.012));
+  const shellO = useTransform(progress, (v) => 1 - smooth(clamp(opening(v) / SWAP)));
+  const realO = useTransform(progress, (v) => smooth(clamp(opening(v) / SWAP)));
   const scrollSpin = useTransform(progress, (v) => v * 1800);
   const spin = spinProp ?? scrollSpin;
   // helical thread stretches between the gear and the upper copper cluster
@@ -181,21 +184,17 @@ export default function IsoTile({ progress, activeLayers, spin: spinProp, fit = 
 
   return (
     <div className="iso-scene" ref={box}>
-      <motion.div className="iso-cam" style={camVars} role="img" aria-label="Exploded 3D view of the tile: sintra board, EVA rubber, piezo discs, dynamo assembly, aluminum frame with springs, and base plate">
+      <motion.div className="iso-cam" style={{ transform: camTransform }} role="img" aria-label="Exploded 3D view of the tile: sintra board, EVA rubber, piezo discs, dynamo assembly, aluminum frame with springs, and base plate">
         <div className="iso-world">
           <Plane size={760} z={-2} className="t3-shadow" />
-          <motion.div className="iso-glowwrap" style={{ "--o": glow } as never}>
-            <Plane size={330} z={10.4} className="t3-glow" />
-          </motion.div>
 
           {/* ---- closed look: dark shell, black lip, grey top board, two chrome glands ---- */}
           <motion.div className="t3-group iso-closed" style={{ "--co": shellO } as never}>
             <Cube w={364} d={364} h={77} m="m-shell" />
             <Cube w={382} d={382} h={11} z={77} m="m-lip" />
             <Cube w={364} d={364} h={10} z={88} m="m-slab" />
-            <Plane size={7} z={98.3} style={{ background: "#ff8a2b", borderRadius: "50%" }} />
             {[-62, 51].map((gx) => (
-              <Stand key={gx} w={19} h={19} x={gx} y={186} z={33} bg="radial-gradient(circle at 36% 30%, #ffffff 0 8%, #cfd5db 22%, #6b737c 62%, #2b3036 100%)" round />
+              <Stand key={gx} w={19} h={19} x={gx} y={192} z={33} bg="radial-gradient(circle at 36% 30%, #ffffff 0 8%, #cfd5db 22%, #6b737c 62%, #2b3036 100%)" round />
             ))}
           </motion.div>
 

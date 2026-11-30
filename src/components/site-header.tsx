@@ -8,11 +8,18 @@ import { LogOut, Settings, UserRound } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
 import NotificationsBell from "@/components/notifications-bell";
 
-const links = [
+const pageLinks = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
   { label: "Our story", href: "/story" },
-  { label: "Contact", href: "/contact" },
+];
+
+const homeSectionLinks = [
+  { label: "Home", href: "#top" },
+  { label: "How it works", href: "#system" },
+  { label: "Benefits", href: "#business" },
+  { label: "Shop", href: "#shop" },
+  { label: "Our story", href: "#story" },
 ];
 
 type HeaderTheme = "light" | "red";
@@ -27,20 +34,44 @@ export default function SiteHeader() {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const [activeHash, setActiveHash] = useState("#top");
   const headerRef = useRef<HTMLElement>(null);
-  const [theme, setTheme] = useState<HeaderTheme>("light"); // "red" while a red section is behind the header
+  const [themeState, setThemeState] = useState<{ pathname: string; theme: HeaderTheme }>(() => ({
+    pathname,
+    theme: pathname === "/" ? "red" : "light",
+  }));
+  const theme = themeState.pathname === pathname
+    ? themeState.theme
+    : pathname === "/" ? "red" : "light";
   const mounted = useSyncExternalStore(subscribeToMount, getClientSnapshot, getServerSnapshot);
   const authReady = mounted && !loading;
 
-  const visibleLinks = authReady && user
-    ? [
-        ...links.filter((link) => link.href !== "/"),
+  const visibleLinks = pathname === "/"
+    ? homeSectionLinks
+    : authReady && user
+      ? [
+        ...pageLinks.filter((link) => link.href !== "/"),
         { label: "Account", href: "/account" },
         { label: "Site assessments", href: "/account/assessments" },
         { label: "Payments", href: "/account/payments" },
       ]
-    : links;
+      : pageLinks;
   const accountName = account?.firstname || user?.email?.split("@")[0] || "Account";
+
+  useEffect(() => {
+    const updateHash = () => {
+      const hash = window.location.hash || "#top";
+      setActiveHash(hash);
+      window.dispatchEvent(new CustomEvent("bp-home-section-nav", { detail: hash }));
+    };
+    updateHash();
+    window.addEventListener("hashchange", updateHash);
+    window.addEventListener("popstate", updateHash);
+    return () => {
+      window.removeEventListener("hashchange", updateHash);
+      window.removeEventListener("popstate", updateHash);
+    };
+  }, [pathname]);
 
   // Header colours follow the section just below it. Sections opt in with data-header-theme="red" | "light"
   // (anything without the attribute counts as light). Pages can nudge a re-check with window "bp-header-theme".
@@ -61,22 +92,26 @@ export default function SiteHeader() {
           break;
         }
       }
-      setTheme(next);
+      setThemeState({ pathname, theme: next });
     };
     const queue = () => {
       if (!raf) raf = requestAnimationFrame(measure);
     };
     measure();
+    const recheckTimer = window.setTimeout(queue, 100);
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue);
     window.addEventListener("bp-header-theme", queue);
     return () => {
       if (raf) cancelAnimationFrame(raf);
+      window.clearTimeout(recheckTimer);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       window.removeEventListener("bp-header-theme", queue);
     };
   }, [pathname]);
+
+  if (pathname === "/login" || pathname === "/signup") return null;
 
   async function handleSignOut() {
     await signOut();
@@ -86,11 +121,6 @@ export default function SiteHeader() {
 
   return (
     <>
-      <div className="announcement">
-        <span>ENERGY FROM EVERY STEP</span>
-        <span className="announcement-separator" aria-hidden="true">✳</span>
-        <span>PROJECT QUOTATIONS AFTER SITE ASSESSMENT</span>
-      </div>
       <header className="site-header" data-theme={theme} ref={headerRef}>
         <button
           className="menu-toggle"
@@ -105,18 +135,27 @@ export default function SiteHeader() {
           <Image src="/LOGO4.png" alt="Bawat Pieza" width={42} height={42} />
           <span>bawat pieza</span>
         </Link>
-        <nav className={`main-nav${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">
+        <nav className={`main-nav${pathname === "/" ? " home-section-nav" : ""}${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">
           {visibleLinks.map((link) => {
-            const active = link.href === "/"
-              ? pathname === "/"
-              : pathname === link.href || pathname.startsWith(`${link.href}/`);
+            const isSectionLink = link.href.startsWith("#");
+            const active = isSectionLink
+              ? pathname === "/" && activeHash === link.href
+              : link.href === "/"
+                ? pathname === "/"
+                : pathname === link.href || pathname.startsWith(`${link.href}/`);
             return (
             <Link
               key={link.href}
               href={link.href}
               className={`nav-link${active ? " active" : ""}`}
-              aria-current={active ? "page" : undefined}
-              onClick={() => setMenuOpen(false)}
+              aria-current={active ? (isSectionLink ? "location" : "page") : undefined}
+              onClick={() => {
+                setMenuOpen(false);
+                if (isSectionLink) {
+                  setActiveHash(link.href);
+                  window.dispatchEvent(new CustomEvent("bp-home-section-nav", { detail: link.href }));
+                }
+              }}
             >
               {link.label}
             </Link>

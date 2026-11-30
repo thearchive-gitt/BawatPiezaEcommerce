@@ -40,7 +40,7 @@ function getPostAuthPath() {
   const redirectTo = new URLSearchParams(window.location.search).get("redirectTo");
   return redirectTo?.startsWith("/") && !redirectTo.startsWith("//")
     ? redirectTo
-    : "/";
+    : "/account";
 }
 
 export default function AuthForm({ mode }: AuthFormProps) {
@@ -88,7 +88,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
           setMessage("Account created. Check your email to confirm your account, then sign in.");
           return;
         }
-        router.push(getPostAuthPath());
+        router.replace(getPostAuthPath());
         router.refresh();
         return;
       }
@@ -100,7 +100,7 @@ export default function AuthForm({ mode }: AuthFormProps) {
       const data = (await response.json()) as { session: Session };
       const { error } = await getSupabaseBrowserClient().auth.setSession(data.session);
       if (error) throw error;
-      router.push(getPostAuthPath());
+      router.replace(getPostAuthPath());
       router.refresh();
     } catch (error) {
       setMessage(getUserFriendlyAuthError(error));

@@ -6,6 +6,8 @@
   height: 100%;
   perspective: 2400px;
   perspective-origin: 50% 40%;
+  transform: translateZ(0); /* own GPU layer (mobile browsers otherwise may paint the 3D scene on the CPU) */
+  -webkit-backface-visibility: hidden;
 }
 
 .iso-cam {
@@ -33,10 +35,6 @@
 .iso-mech { transform: translate3d(0, 0, calc(var(--z, 0) * 1px)) scale3d(1, 1, var(--sq, 1)); }
 .iso-spindle { transform: translate3d(0, 0, calc(var(--zs, 0) * 1px)); }
 .iso-gear { transform: translate3d(-45px, -45px, 110px) rotateZ(calc(var(--rot, 0) * 1deg)); }
-
-.iso-glowwrap { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
-.iso-glowwrap .t3-glow { opacity: var(--o, 0); }
-.t3-glow { background: radial-gradient(closest-side, rgb(255 190 120 / 85%), rgb(255 150 70 / 30%) 55%, transparent 100%); }
 
 /* ---- primitives ---- */
 .t3-group,

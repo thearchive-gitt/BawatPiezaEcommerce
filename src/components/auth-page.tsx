@@ -9,21 +9,9 @@ type AuthPageProps = {
 export default function AuthPage({ mode }: AuthPageProps) {
   return (
     <main className="auth-page">
-      <nav className="auth-navigation" aria-label="Main navigation">
-        <Link className="auth-navigation-brand" href="/">
-          <Image src="/LOGO4.png" alt="Bawat Pieza" width={34} height={34} priority />
-          <span>bawat pieza</span>
-        </Link>
-        <div className="auth-navigation-links">
-          <Link href="/">Home</Link>
-          <Link href="/shop">Shop</Link>
-          <Link href="/story">Our story</Link>
-          <Link href="/contact">Contact</Link>
-        </div>
-        <Link className="auth-navigation-back" href="/">
-          <span aria-hidden="true">←</span> Back to home
-        </Link>
-      </nav>
+      <Link className="auth-home-link" href="/">
+        <span aria-hidden="true">←</span> Back to home
+      </Link>
       <section className="auth-layout">
         <div className="auth-art" role="img" aria-label="Bawat Pieza modular kinetic energy tile">
           <div className="auth-art-brand">

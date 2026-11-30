@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useAuth, type UserAccount } from "@/components/auth-provider";
-import LoadingTile from "@/components/ui/loading-tile";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
 
 function calculateAge(birthDate: string | null | undefined) {
@@ -70,10 +69,10 @@ export default function AccountPage() {
   }
 
   if (loading) {
-    return <main className="page-shell account-page"><LoadingTile label="Loading profile" detail="Fetching your saved account and delivery details." /></main>;
+    return <main aria-busy="true" className="page-shell account-page" />;
   }
 
-  if (!user || !account) {
+  if (!user) {
     return (
       <main className="page-shell account-page">
         <p className="eyebrow">ACCOUNT</p>
@@ -81,6 +80,16 @@ export default function AccountPage() {
         <Link className="button button-dark" href="/login?redirectTo=%2Faccount">
           Sign in <span aria-hidden="true">→</span>
         </Link>
+      </main>
+    );
+  }
+
+  if (!account) {
+    return (
+      <main className="page-shell account-page">
+        <p className="eyebrow">ACCOUNT</p>
+        <h1>Your profile could not be loaded.</h1>
+        <p>Please refresh the page or try again shortly.</p>
       </main>
     );
   }

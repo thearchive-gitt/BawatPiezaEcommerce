@@ -74,37 +74,35 @@ export default function AuthProvider({
   useEffect(() => {
     const supabase = getSupabaseBrowserClient();
     let active = true;
-
-    async function initialize() {
-      const { data, error } = await supabase.auth.getSession();
-      if (error) throw new Error(`Session could not be loaded: ${error.message}`);
-      if (!active) return;
-      setSession(data.session);
-      if (data.session?.user) {
-        setAccount(await loadAccount());
-      }
-      setLoading(false);
-    }
-
-    void initialize().catch(() => {
-      if (active) {
-        setSession(null);
-        setAccount(null);
-        setLoading(false);
-      }
-    });
+    let accountRequest = 0;
 
     const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      setSession(nextSession);
-      if (!nextSession?.user) {
+      // Defer API calls until Supabase releases the auth lock held by this callback.
+      window.setTimeout(() => {
+        if (!active) return;
+        const request = ++accountRequest;
+        setSession(nextSession);
+        if (!nextSession?.user) {
+          setAccount(null);
+          setLoading(false);
+          return;
+        }
         setAccount(null);
-        setLoading(false);
-      } else {
+        setLoading(true);
         void loadAccount()
-          .then(setAccount)
-          .catch(() => setAccount(null))
-          .finally(() => setLoading(false));
-      }
+          .then((nextAccount) => {
+            if (active && request === accountRequest) setAccount(nextAccount);
+          })
+          .catch((error: unknown) => {
+            if (active && request === accountRequest) {
+              console.error("[auth] Account profile could not be loaded:", error);
+              setAccount(null);
+            }
+          })
+          .finally(() => {
+            if (active && request === accountRequest) setLoading(false);
+          });
+      }, 0);
     });
 
     return () => {
