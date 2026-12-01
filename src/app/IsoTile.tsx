@@ -93,7 +93,7 @@ function Discs({ discs, tag }: { discs: Disc[]; tag: string }) {
   return (
     <>
       {[0, -1.6, -3.2].map((dz, idx) => (
-        <Plane key={dz} size={300} z={dz} style={idx ? { filter: `brightness(${1 - idx * 0.32})` } : undefined}>
+        <Plane key={dz} size={300} z={dz}>
           <svg viewBox="0 0 300 300" width="100%" height="100%" aria-hidden="true">
             <defs>
               <radialGradient id={`ins-copper-${tag}${idx}`} cx="36%" cy="32%" r="78%">
@@ -105,6 +105,7 @@ function Discs({ discs, tag }: { discs: Disc[]; tag: string }) {
             {discs.map(([cx, cy, r], i) => (
               <g key={i}>
                 <circle cx={cx} cy={cy} r={r} fill={`url(#ins-copper-${tag}${idx})`} stroke="#51250e" strokeWidth="1.5" />
+                {idx > 0 && <circle cx={cx} cy={cy} r={r} fill="#000" opacity={idx * 0.32} />}
                 {idx === 0 && <circle cx={cx} cy={cy} r={r * 0.3} fill="#4a210b" opacity="0.5" />}
                 {idx === 0 && (
                   <ellipse cx={cx - r * 0.3} cy={cy - r * 0.35} rx={r * 0.34} ry={r * 0.18} fill="#fff" opacity="0.22" />
@@ -174,9 +175,23 @@ export default function IsoTile({ progress, activeLayers, spin: spinProp, fit = 
   const realO = useTransform(progress, (v) => smooth(clamp(opening(v) / SWAP)));
   const scrollSpin = useTransform(progress, (v) => v * 1800);
   const spin = spinProp ?? scrollSpin;
+  const gearT = useMotionTemplate`translate3d(-45px, -45px, 110px) rotateZ(${spin}deg)`;
   // helical thread stretches between the gear and the upper copper cluster
   const spZ = useTransform(progress, (v) => zOf("mech", v) + SPINDLE_FROM * squash(v));
   const spH = useTransform(progress, (v) => Math.max(6, zOf("piezoA", v) + SPINDLE_TO - (zOf("mech", v) + SPINDLE_FROM * squash(v))));
+
+  const shellRef = useRef<HTMLDivElement>(null);
+  const realRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const sync = () => {
+      if (shellRef.current) shellRef.current.style.display = shellO.get() <= 0.001 ? "none" : "";
+      if (realRef.current) realRef.current.style.display = realO.get() <= 0.001 ? "none" : "";
+    };
+    sync();
+    const a = shellO.on("change", sync);
+    const b = realO.on("change", sync);
+    return () => { a(); b(); };
+  }, [shellO, realO]);
 
   const g = (k: LayerKey, children: ReactNode, mech?: boolean) => (
     <Group k={k} progress={progress} dim={dim(k)} mech={mech}>{children}</Group>
@@ -189,7 +204,7 @@ export default function IsoTile({ progress, activeLayers, spin: spinProp, fit = 
           <Plane size={760} z={-2} className="t3-shadow" />
 
           {/* ---- closed look: dark shell, black lip, grey top board, two chrome glands ---- */}
-          <motion.div className="t3-group iso-closed" style={{ "--co": shellO } as never}>
+          <motion.div ref={shellRef} className="t3-group iso-closed" style={{ "--co": shellO } as never}>
             <Cube w={364} d={364} h={77} m="m-shell" />
             <Cube w={382} d={382} h={11} z={77} m="m-lip" />
             <Cube w={364} d={364} h={10} z={88} m="m-slab" />
@@ -198,7 +213,7 @@ export default function IsoTile({ progress, activeLayers, spin: spinProp, fit = 
             ))}
           </motion.div>
 
-          <motion.div className="t3-group iso-real" style={{ "--ro": realO } as never}>
+          <motion.div ref={realRef} className="t3-group iso-real" style={{ "--ro": realO } as never}>
           <div className={`t3-cube iso-base${dim("base") ? " is-dim" : ""}`}>
             <Cube w={380} d={380} h={10} m="m-board" />
           </div>
@@ -228,7 +243,7 @@ export default function IsoTile({ progress, activeLayers, spin: spinProp, fit = 
             <Cyl r={21} h={10} n={16} z={92} tone={STEEL_TONE} />
             <Cyl r={13} h={8} n={14} z={102} tone={STEEL_TONE} />
             <div className="t3-gear t3-gear-under" style={{ transform: "translate3d(-44px,-44px,108.4px)" }} />
-            <motion.div className="t3-gear iso-gear" style={{ "--rot": spin } as never}>
+            <motion.div className="t3-gear iso-gear" style={{ transform: gearT }}>
               <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
                 <defs>
                   <linearGradient id="ins-gearfill" x1="0" y1="0" x2="1" y2="1">

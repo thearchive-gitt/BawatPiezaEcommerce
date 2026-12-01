@@ -11,6 +11,7 @@ const FIT_H = 600;
 export default function OurStoryTile() {
   const box = useRef<HTMLDivElement>(null);
   const [s, setS] = useState(0.6);
+  const [near, setNear] = useState(false);
 
   useEffect(() => {
     const el = box.current;
@@ -24,16 +25,27 @@ export default function OurStoryTile() {
     return () => ro.disconnect();
   }, []);
 
+  // build the 3D scene only while the section is near the viewport; tear it down again when it is far away
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: "400px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   // keeps the tall exploded stack vertically centred (same maths as IsoTile)
   const ty = 0.47 * MODEL_TOP * s;
 
   return (
     <div className="iso-scene" ref={box} role="img" aria-label="Exploded view of the Bawat Pieza tile: sintra board, EVA rubber, piezo discs, dynamo and gear mechanism, aluminium frame with springs, and base plate">
-      <div className="iso-cam" style={{ transform: `translateY(${ty}px) scale3d(${s}, ${s}, ${s})` }}>
-        <div className="iso-world">
-          <InsideTileModel />
+      {near && (
+        <div className="iso-cam" style={{ transform: `translateY(${ty}px) scale3d(${s}, ${s}, ${s})` }}>
+          <div className="iso-world">
+            <InsideTileModel />
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

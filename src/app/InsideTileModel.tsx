@@ -256,7 +256,7 @@ function Discs({ discs, tag }: { discs: Disc[]; tag: string }) {
   return (
     <>
       {[0, -1.6, -3.2].map((dz, idx) => (
-        <Plane key={dz} size={300} z={dz} style={idx ? { filter: `brightness(${1 - idx * 0.32})` } : undefined}>
+        <Plane key={dz} size={300} z={dz}>
           <svg viewBox="0 0 300 300" width="100%" height="100%" aria-hidden="true">
             <defs>
               <radialGradient id={`st-copper-${tag}${idx}`} cx="36%" cy="32%" r="78%">
@@ -268,6 +268,7 @@ function Discs({ discs, tag }: { discs: Disc[]; tag: string }) {
             {discs.map(([cx, cy, r], i) => (
               <g key={i}>
                 <circle cx={cx} cy={cy} r={r} fill={`url(#st-copper-${tag}${idx})`} stroke="#51250e" strokeWidth="1.5" />
+                {idx > 0 && <circle cx={cx} cy={cy} r={r} fill="#000" opacity={idx * 0.32} />}
                 {idx === 0 && <circle cx={cx} cy={cy} r={r * 0.3} fill="#4a210b" opacity="0.5" />}
                 {idx === 0 && (
                   <ellipse cx={cx - r * 0.3} cy={cy - r * 0.35} rx={r * 0.34} ry={r * 0.18} fill="#fff" opacity="0.22" />

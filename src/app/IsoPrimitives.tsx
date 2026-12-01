@@ -21,9 +21,13 @@ export function Cube({ w, d, h, x = 0, y = 0, z = 0, m }: { w: number; d: number
 }
 
 /** Prism with n facets. axis "z" stands up (x/y = centre, z = base); axis "x" lies down (x/y/z = centre). */
-export function Cyl({ r, h, n = 14, x = 0, y = 0, z = 0, axis = "z", tone, phase = 0 }: {
+/* phones get ~30% fewer facets per cylinder: far fewer DOM faces for the GPU to composite */
+const LITE = typeof window !== "undefined" && window.matchMedia("(max-width: 980px)").matches;
+
+export function Cyl({ r, h, n: nFull = 14, x = 0, y = 0, z = 0, axis = "z", tone, phase = 0 }: {
   r: number; h: number; n?: number; x?: number; y?: number; z?: number; axis?: "x" | "z"; tone: [number, number, number, number]; phase?: number;
 }) {
+  const n = LITE ? Math.max(8, Math.round(nFull * 0.7)) : nFull;
   const [hue, sat, light, spread] = tone;
   const chord = 2 * r * Math.sin(Math.PI / n);
   const col = (l: number) => `hsl(${hue} ${sat}% ${l}%)`;

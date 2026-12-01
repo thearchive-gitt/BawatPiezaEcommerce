@@ -46,16 +46,18 @@ export default function SiteHeader() {
   const mounted = useSyncExternalStore(subscribeToMount, getClientSnapshot, getServerSnapshot);
   const authReady = mounted && !loading;
 
-  const visibleLinks = pathname === "/"
-    ? homeSectionLinks
-    : authReady && user
-      ? [
-        ...pageLinks.filter((link) => link.href !== "/"),
-        { label: "Account", href: "/account" },
-        { label: "Site assessments", href: "/account/assessments" },
-        { label: "Payments", href: "/account/payments" },
-      ]
-      : pageLinks;
+  const isHomeSectionNav = pathname === "/" && authReady && !user;
+  const loggedInLinks = [
+    { label: "Shop", href: "/shop" },
+    { label: "Site assessments", href: "/account/assessments" },
+    { label: "Profile", href: "/account" },
+    { label: "Payments", href: "/account/payments" },
+  ];
+  const visibleLinks = authReady
+    ? user
+      ? loggedInLinks
+      : pathname === "/" ? homeSectionLinks : pageLinks
+    : [{ label: "Shop", href: "/shop" }];
   const accountName = account?.firstname || user?.email?.split("@")[0] || "Account";
 
   useEffect(() => {
@@ -135,7 +137,7 @@ export default function SiteHeader() {
           <Image src="/LOGO4.png" alt="Bawat Pieza" width={42} height={42} />
           <span>bawat pieza</span>
         </Link>
-        <nav className={`main-nav${pathname === "/" ? " home-section-nav" : ""}${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">
+        <nav className={`main-nav${isHomeSectionNav ? " home-section-nav" : ""}${menuOpen ? " is-open" : ""}`} aria-label="Main navigation">
           {visibleLinks.map((link) => {
             const isSectionLink = link.href.startsWith("#");
             const active = isSectionLink
@@ -165,15 +167,6 @@ export default function SiteHeader() {
             {!authReady ? null : user ? (
               <>
                 <span>Hi, {accountName}</span>
-                <Link href="/account" onClick={() => setMenuOpen(false)}>
-                  Profile &amp; settings
-                </Link>
-                <Link href="/account/assessments" onClick={() => setMenuOpen(false)}>
-                  Site assessments
-                </Link>
-                <Link href="/account/payments" onClick={() => setMenuOpen(false)}>
-                  Payments
-                </Link>
                 <button type="button" onClick={() => void handleSignOut()}>Sign out</button>
               </>
             ) : (

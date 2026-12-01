@@ -35,11 +35,11 @@ const EASE_IO: [number, number, number, number] = [0.65, 0, 0.35, 1];
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 const STEPS = [
-  { title: "A step presses the top plate", text: "The 5mm sintra board and EVA rubber layer take the load and cushion every footstep.", parts: ["5mm sintra board", "EVA rubber"] },
-  { title: "Springs guide the travel", text: "Compression springs on 12mm linear guides and LM12UU bearings keep the plate moving straight down, then push it back up.", parts: ["Compression spring", "Linear guide 12mm", "LM12UU bearings"] },
-  { title: "Piezo discs flex", text: "The plate presses on a cluster of piezoelectric discs, which produce a charge as they are compressed.", parts: ["Piezoelectric discs"] },
-  { title: "A thread spins the dynamo", text: "A helical thread turns the downward push into rotation, passed through a bevel gear and flange coupling to the dynamo.", parts: ["Helical thread", "Bevel gear", "Flange coupling", "Clutch housing", "Pillow block bearing", "Dynamo"] },
-  { title: "Framed, protected, modular", text: "An aluminum U profile frame, EPDM rubber matting and cable glands make each tile sturdy and easy to link.", parts: ["Aluminum U profile 5x5", "EPDM rubber matting", "EPDM cord", "Cable gland"] },
+  { title: "A step presses the top plate", icon: "M12 3v12M7 11l5 5 5-5M5 21h14", text: "The 5mm sintra board and EVA rubber layer take the load and cushion every footstep.", parts: ["5mm sintra board", "EVA rubber"] },
+  { title: "Springs guide the travel", icon: "M6 4h12M8 8l8 2-8 3 8 3-8 3M6 20h12", text: "Compression springs on 12mm linear guides and LM12UU bearings keep the plate moving straight down, then push it back up.", parts: ["Compression spring", "Linear guide 12mm", "LM12UU bearings"] },
+  { title: "Piezo discs flex", icon: "M13 2 4 14h7l-1 8 9-12h-7z", text: "The plate presses on a cluster of piezoelectric discs, which produce a charge as they are compressed.", parts: ["Piezoelectric discs"] },
+  { title: "A thread spins the dynamo", icon: "M21 12a9 9 0 1 1-3-6.7M21 4v5h-5", text: "A helical thread turns the downward push into rotation, passed through a bevel gear and flange coupling to the dynamo.", parts: ["Helical thread", "Bevel gear", "Flange coupling", "Clutch housing", "Pillow block bearing", "Dynamo"] },
+  { title: "Framed, protected, modular", icon: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10", text: "An aluminum U profile frame, EPDM rubber matting and cable glands make each tile sturdy and easy to link.", parts: ["Aluminum U profile 5x5", "EPDM rubber matting", "EPDM cord", "Cable gland"] },
 ];
 
 const MARQUEE = ["Capture movement", "Piezoelectric conversion", "Dynamo-assisted harvesting", "Modular by design"];
@@ -71,12 +71,14 @@ function Steps({ from, to }: { from: number; to: number }) {
     <ol className="bp-steps" start={from + 1}>
       {STEPS.slice(from, to).map((s, k) => (
         <li key={s.title} style={{ ["--i" as string]: from + k }}>
-          <span className="bp-step-n" aria-hidden="true">{String(from + k + 1).padStart(2, "0")}</span>
-          <div>
-            <strong>{s.title}</strong>
-            <p>{s.text}</p>
-            <em className="bp-parts">{s.parts.map((x) => <b key={x}>{x}</b>)}</em>
+          <div className="bp-step-top">
+            <span className="bp-step-ic" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={s.icon} /></svg>
+            </span>
+            <span className="bp-step-n" aria-hidden="true">{String(from + k + 1).padStart(2, "0")}</span>
           </div>
+          <strong>{s.title}</strong>
+          <p>{s.text}</p>
         </li>
       ))}
     </ol>
@@ -385,6 +387,15 @@ export default function Home() {
     return () => io.disconnect();
   }, []);
 
+  // mark the story section while it is on screen (the watermark shine only runs then)
+  useEffect(() => {
+    const el = document.getElementById("story");
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => el.classList.toggle("is-live", e.isIntersecting), { threshold: 0.1 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
   const onHeroPointer = useCallback((ev: React.PointerEvent<HTMLElement>) => {
     const r = ev.currentTarget.getBoundingClientRect();
     ev.currentTarget.style.setProperty("--mx", ((ev.clientX - r.left) / r.width - 0.5).toFixed(3));
@@ -439,15 +450,12 @@ export default function Home() {
                   <p>Every footstep carries power. We just learned how to catch it.</p>
                   <cite>Bawat Pieza</cite>
                 </blockquote>
-                <Steps from={0} to={2} />
               </div>
               <div className="bp-portal-tile">
-                <IsoTile progress={closed} activeLayers={ALL_LAYERS} fit={[560, 600]} />
-              </div>
-              <div className="bp-portal-right">
-                <Steps from={2} to={STEPS.length} />
+                <IsoTile progress={closed} activeLayers={ALL_LAYERS} fit={[420, 540]} />
               </div>
             </div>
+            <Steps from={0} to={STEPS.length} />
           </div>
           <div className="bp-portal-ring" ref={ringRef} aria-hidden="true" />
         </div>
@@ -516,11 +524,10 @@ export default function Home() {
 
       {/* 6 — CONTACT */}
       <section id="contact" className="bp-screen bp-pilot bp-white" data-header-theme="light" aria-labelledby="bp-contact-h">
-        <div className="bp-stage-glow" aria-hidden="true" />
         <div className="bp-contact-layout">
           <div className="bp-contact-aside">
             <p className="bp-kicker">Get in touch</p>
-            <h2 id="bp-contact-h">A real person, always.</h2>
+            <h2 id="bp-contact-h">A real person, <span className="bp-grad">always.</span></h2>
             <p>Tell us about your project or ask a question about our kinetic energy system. We usually reply within two business days.</p>
             <a className="bp-contact-email" href="mailto:energy@bawatpieza.com">
               energy@bawatpieza.com <span aria-hidden="true">↗</span>
