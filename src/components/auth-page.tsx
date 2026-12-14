@@ -10,7 +10,7 @@ export default function AuthPage({ mode }: AuthPageProps) {
   return (
     <main className="auth-page">
       <Link className="auth-home-link" href="/">
-        <span aria-hidden="true">←</span> Back to home
+        <span aria-hidden="true">←</span> Back to Home
       </Link>
       <section className="auth-layout">
         <div className="auth-art" role="img" aria-label="Bawat Pieza modular kinetic energy tile">
