@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AuthPage from "@/components/auth-page";
 
 export const metadata: Metadata = {
-  title: "Sign in",
+  title: "Sign In",
   description: "Sign in to your Bawat Pieza account.",
 };
 
